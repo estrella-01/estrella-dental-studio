@@ -1,0 +1,36 @@
+$pastel-blue: #b9dff2;
+$pastel-pink: #f3c5d5;
+$warm-white: #fcfaf9;
+$slate-blue: #344b60;
+$ice-blue: #eaf4f9;
+$ink: #23394d;
+$muted: #4e6476;
+$line: #d4e1e7;
+$error: #853b51;
+
+$font-body: 'Inter', system-ui, sans-serif;
+$font-heading: 'Plus Jakarta Sans', $font-body;
+
+$space-1: .25rem;
+$space-2: .5rem;
+$space-3: .75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-7: 3rem;
+$space-8: 4rem;
+$space-9: 6rem;
+
+$radius-sm: .65rem;
+$radius-md: 1.15rem;
+$radius-lg: 1.8rem;
+$radius-pill: 999px;
+$border: 1px solid $line;
+$shadow-sm: 0 5px 20px rgba($ink, .06);
+$shadow-lg: 0 22px 55px rgba($ink, .15);
+$transition: 180ms ease;
+
+$bp-sm: 36rem;
+$bp-md: 48rem;
+$bp-lg: 64rem;
+$container: 73rem;

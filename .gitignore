@@ -1,0 +1,33 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.local
+.npmrc
+backend/auth.json
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies and build output
+node_modules/
+vendor/
+dist/
+.vercel/
+coverage/
+*.tsbuildinfo
+
+# Local caches, logs and runtime state
+backend/.composer/
+backend/var/
+.cache/
+.npm-cache/
+.vite/
+*.log
+*.tmp
+*.temp
+*.bak
+.DS_Store
+Thumbs.db

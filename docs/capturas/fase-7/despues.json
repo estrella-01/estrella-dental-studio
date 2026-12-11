@@ -1,0 +1,78 @@
+[
+  {
+    "label": "movil",
+    "lighthouseVersion": "13.8.0",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "categories": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": 765.6225999999999,
+      "lcp": 1440.6226,
+      "tbt": 65.5,
+      "cls": 0.0008459911439761953
+    },
+    "warnings": [],
+    "findings": [
+      {
+        "id": "total-blocking-time",
+        "score": 0.99,
+        "display": "70 ms"
+      },
+      {
+        "id": "max-potential-fid",
+        "score": 0.73,
+        "display": "180 ms"
+      },
+      {
+        "id": "interactive",
+        "score": 0.98,
+        "display": "2.4 s"
+      },
+      {
+        "id": "forced-reflow-insight",
+        "score": 0
+      },
+      {
+        "id": "network-dependency-tree-insight",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "label": "escritorio",
+    "lighthouseVersion": "13.8.0",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "categories": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "fcp": 207.7498,
+      "lcp": 327.7498,
+      "tbt": 10.5,
+      "cls": 0.0013638207976895832
+    },
+    "warnings": [],
+    "findings": [
+      {
+        "id": "max-potential-fid",
+        "score": 0.99,
+        "display": "70 ms"
+      },
+      {
+        "id": "forced-reflow-insight",
+        "score": 0
+      },
+      {
+        "id": "network-dependency-tree-insight",
+        "score": 0
+      }
+    ]
+  }
+]
