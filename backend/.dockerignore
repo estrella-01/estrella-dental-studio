@@ -1,0 +1,36 @@
+# Allow only dependency manifests and the PHP runtime source.
+**
+!composer.json
+!composer.lock
+!config/
+!config/**
+!controllers/
+!controllers/**
+!middleware/
+!middleware/**
+!models/
+!models/**
+!public/
+!public/**
+!routes/
+!routes/**
+!utils/
+!utils/**
+
+# Exclude private files even when accidentally placed in a source directory.
+**/.env*
+**/auth.json
+**/credentials.json
+**/.secrets
+**/.git
+**/node_modules
+**/vendor
+**/var
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.log
+**/*.tmp
+**/*.temp
+**/*.bak
