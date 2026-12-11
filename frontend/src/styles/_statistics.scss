@@ -1,0 +1,28 @@
+@use 'tokens' as t;
+
+.faq-page h1 {
+  font-size: clamp(2.35rem, 5vw, 4rem);
+  letter-spacing: -.045em;
+}
+
+.statistics-charts {
+  display: grid;
+  gap: t.$space-4;
+  grid-template-columns: minmax(0, 1fr);
+
+  > .card { min-inline-size: 0; }
+  h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem); }
+
+  @media (min-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.statistics-plot { block-size: 16rem; min-inline-size: 0; }
+.statistics-bars { margin-block-start: t.$space-3; }
+.distribution .statistics-legend {
+  gap: t.$space-2;
+
+  li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .state-cancelado { background: t.$ice-blue; }
+}

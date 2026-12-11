@@ -5,7 +5,7 @@ import Brand from './Brand'
 import { ButtonLink } from '../ui/Button'
 
 const sectionLinks = [
-  ['Servicios', 'servicios'], ['Nosotros', 'nosotros'], ['Preguntas frecuentes', 'preguntas'], ['Contacto', 'contacto'],
+  ['Servicios', '/#servicios'], ['Nosotros', '/#nosotros'], ['Preguntas frecuentes', '/faq'], ['Contacto', '/#contacto'],
 ]
 
 export default function SiteHeader() {
@@ -28,7 +28,7 @@ export default function SiteHeader() {
           {open ? <X /> : <Menu />}
         </button>
         <nav id="site-navigation" className={'site-nav' + (open ? ' is-open' : '')} aria-label="Principal">
-          {sectionLinks.map(([label, id]) => <Link to={'/#' + id} key={id} onClick={() => setOpenAt(null)}>{label}</Link>)}
+          {sectionLinks.map(([label, path]) => <Link to={path} key={path} onClick={() => setOpenAt(null)}>{label}</Link>)}
           <ButtonLink to="/login" variant="secondary">Iniciar sesión <ArrowUpRight size={16} aria-hidden="true" /></ButtonLink>
         </nav>
       </div>

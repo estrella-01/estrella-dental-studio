@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import SiteHeader from '../components/layout/SiteHeader'
 import SiteFooter from '../components/layout/SiteFooter'
 import Spinner from '../components/ui/Spinner'
+import FaqPage from '../pages/FaqPage'
 import HomePage from '../pages/HomePage'
 import NotFoundPage from '../pages/NotFoundPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
@@ -13,6 +14,7 @@ import type { Role } from '../types/api'
 
 const LoginPage = lazy(() => import('../pages/LoginPage'))
 const PrivateLayout = lazy(() => import('../components/layout/PrivateLayout'))
+const StatisticsPage = lazy(() => import('../pages/StatisticsPage'))
 const DashboardPage = lazy(() => import('../pages/DashboardPage'))
 const RecordsRoute = lazy(() => import('./RecordsRoute'))
 
@@ -46,6 +48,7 @@ export default function AppRoutes() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/faq" element={<FaqPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/403" element={<ForbiddenPage />} />
             <Route path="*" element={<NotFoundPage />} />
@@ -54,6 +57,7 @@ export default function AppRoutes() {
             <Route key={role} element={<RequireSession role={role} />}>
               <Route path={panelHome(role)} element={<PrivateLayout />}>
                 <Route index element={<DashboardPage />} />
+                <Route path="estadisticas" element={<StatisticsPage />} />
                 {modules.map((module) => {
                   const base = panelHome(role) + '/' + module
                   const denied = <Navigate to="/403" replace />

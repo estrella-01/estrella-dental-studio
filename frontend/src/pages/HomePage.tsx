@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import {
-  ArrowDownRight, ArrowRight, CalendarDays, ChevronDown, Clock3, HeartHandshake,
+  ArrowDownRight, ArrowRight, CalendarDays, Clock3, HeartHandshake,
   Mail, MapPin, ScanLine, ShieldCheck, Sparkles, Stethoscope,
 } from 'lucide-react'
 import PageMeta from '../components/layout/PageMeta'
+import Accordion from '../components/ui/Accordion'
 import Alert from '../components/ui/Alert'
 import Badge from '../components/ui/Badge'
 import Button, { ButtonLink } from '../components/ui/Button'
@@ -27,7 +28,7 @@ const questions = [
   ['¿Puedo consultar por un tratamiento específico?', 'Sí. Puedes indicar el tratamiento que te interesa al contactar. La evaluación permite confirmar qué opciones son apropiadas para ti.'],
   ['¿Cómo se define el precio de un tratamiento?', 'El presupuesto depende de la evaluación y del plan acordado. La consulta es el momento para preguntar por el alcance y los costos.'],
   ['¿Cómo solicito una consulta?', 'Puedes revisar los horarios y el canal de contacto en esta página. Los datos publicados aquí son de demostración.'],
-]
+] as const
 
 export default function HomePage() {
   const [contactOpen, setContactOpen] = useState(false)
@@ -100,14 +101,7 @@ export default function HomePage() {
           <h2 id="faq-title">Antes de tu visita</h2>
           <p>Respuestas a las dudas habituales para que llegues con más tranquilidad.</p>
         </div>
-        <div className="faq-list">
-          {questions.map(([question, answer]) => (
-            <details key={question}>
-              <summary>{question}<ChevronDown size={19} aria-hidden="true" /></summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
+        <Accordion items={questions} />
       </section>
 
       <section id="contacto" className="section contact" tabIndex={-1} aria-labelledby="contact-title">

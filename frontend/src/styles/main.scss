@@ -4,6 +4,7 @@
 @use 'site';
 @use 'workspace';
 @use 'records';
+@use 'statistics';
 
 :root {
   font-family: t.$font-body;
