@@ -7,7 +7,7 @@ function rateSetting(string $name, int $default, int $max): int
         'options' => ['min_range' => 1, 'max_range' => $max],
     ]);
     if ($value === false) {
-        throw new RuntimeException('Invalid login rate configuration');
+        throw new OperationalError('Invalid login rate configuration');
     }
     return $value;
 }
@@ -16,12 +16,12 @@ function loginRateDirectory(): string
 {
     $directory = envValue('LOGIN_RATE_DIR', dirname(__DIR__) . '/var/login-rate');
     if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
-        throw new RuntimeException('Login rate directory is unavailable');
+        throw new OperationalError('Login rate directory is unavailable');
     }
     $path = realpath($directory);
     $public = realpath(dirname(__DIR__) . '/public');
     if ($path === false || $public === false || !is_writable($path)) {
-        throw new RuntimeException('Invalid login rate directory');
+        throw new OperationalError('Invalid login rate directory');
     }
     $normalizedPath = str_replace('\\', '/', $path) . '/';
     $normalizedPublic = str_replace('\\', '/', $public) . '/';
@@ -30,7 +30,7 @@ function loginRateDirectory(): string
         $normalizedPublic = strtolower($normalizedPublic);
     }
     if (str_starts_with($normalizedPath, $normalizedPublic)) {
-        throw new RuntimeException('Login rate directory must be private');
+        throw new OperationalError('Login rate directory must be private');
     }
     return $path;
 }
@@ -45,19 +45,19 @@ function limitLoginAttempts(): void
     $path = loginRateDirectory() . DIRECTORY_SEPARATOR . substr($key, 0, 2) . '.json';
     $handle = @fopen($path, 'c+b');
     if ($handle === false) {
-        throw new RuntimeException('Login rate storage is unavailable');
+        throw new OperationalError('Login rate storage is unavailable');
     }
     try {
         if (!flock($handle, LOCK_EX)) {
-            throw new RuntimeException('Login rate lock failed');
+            throw new OperationalError('Login rate lock failed');
         }
         $content = stream_get_contents($handle);
         if ($content === false) {
-            throw new RuntimeException('Login rate read failed');
+            throw new OperationalError('Login rate read failed');
         }
         $entries = $content === '' ? [] : json_decode($content, true, 8, JSON_THROW_ON_ERROR);
         if (!is_array($entries)) {
-            throw new RuntimeException('Invalid login rate data');
+            throw new OperationalError('Invalid login rate data');
         }
 
         $now = time();
@@ -74,7 +74,7 @@ function limitLoginAttempts(): void
         $json = json_encode($entries, JSON_THROW_ON_ERROR);
         rewind($handle);
         if (!ftruncate($handle, 0) || fwrite($handle, $json) !== strlen($json) || !fflush($handle)) {
-            throw new RuntimeException('Login rate write failed');
+            throw new OperationalError('Login rate write failed');
         }
     } finally {
         fclose($handle);

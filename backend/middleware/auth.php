@@ -10,7 +10,7 @@ function jwtSecret(): string
 {
     $secret = envValue('JWT_SECRET');
     if (strlen($secret) < 32) {
-        throw new RuntimeException('JWT configuration is missing or invalid');
+        throw new OperationalError('JWT_SECRET is missing or shorter than 32 bytes');
     }
     return $secret;
 }

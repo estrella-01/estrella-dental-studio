@@ -32,6 +32,11 @@ set -eu
 cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 a2dismod -f autoindex
 a2enmod rewrite
+# Render mounts Docker secret files with access for group 1000.
+if ! getent group 1000 >/dev/null; then
+    groupadd --gid 1000 render-secrets
+fi
+usermod -a -G "$(getent group 1000 | cut -d: -f1)" www-data
 install -d -o www-data -g www-data -m 0700 /var/www/html/var/login-rate
 cat > /etc/apache2/ports.conf <<'APACHE'
 Listen 0.0.0.0:${PORT}

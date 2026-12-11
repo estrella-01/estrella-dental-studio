@@ -51,3 +51,11 @@ Usa un archivo local de prueba fuera del repositorio con un servicio MySQL o Mar
 - Se comprobó en Apache de XAMPP que el backend lee un `DB_PORT` no estándar y rechaza la conexión sin CA o con una CA ilegible. El contenedor devolvió HTTP 500 controlado al probar una CA inexistente. Queda pendiente obtener HTTP 200 con la base remota y su certificado reales.
 
 La base de datos local quedó intacta. El contenedor de prueba se detuvo y no se realizaron commits, push ni despliegues.
+
+### Diagnóstico del health check en Render
+
+`GET /api/health` sin cabecera `Origin` comprueba la configuración de base de datos y ejecuta `SELECT 1`. Puede responder 200 mientras aún falta configurar el login o el frontend. Esas rutas siguen exigiendo `JWT_SECRET` y orígenes HTTPS válidos en `CORS_ALLOWED_ORIGINS`.
+
+Para Railway configura `DB_HOST=shinkansen.proxy.rlwy.net`, `DB_PORT=34801`, `DB_NAME=railway` y `DB_USER=estrella_api`. Configura `DB_PASSWORD` con la contraseña de esa cuenta. En **Environment → Secret Files** crea `mysql-ca.pem` con el certificado público de la CA que firmó el servidor, y fija `DB_SSL_CA=/etc/secrets/mysql-ca.pem`. No cargues una clave privada. La imagen agrega `www-data` al grupo 1000 para permitir la lectura del montaje de Render. [Archivos secretos en Docker](https://render.com/docs/docker-secrets#accessing-secret-files-at-runtime)
+
+Los logs distinguen variables obligatorias, CA ausente, ilegible o inválida, y fallos de conexión, TLS o autenticación de MySQL. Las respuestas de error siguen siendo genéricas. El backend verifica el certificado y rechaza una sesión que no haya negociado un cifrado TLS cuando se ha configurado una CA.

@@ -26,7 +26,7 @@ function login(): void
         'options' => ['min_range' => 1, 'max_range' => 86400],
     ]);
     if ($ttl === false) {
-        throw new RuntimeException('Invalid token lifetime');
+        throw new OperationalError('JWT_TTL_SECONDS must be between 1 and 86400');
     }
     $now = time();
     $token = JWT::encode([

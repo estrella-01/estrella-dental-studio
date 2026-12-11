@@ -1,6 +1,33 @@
 <?php
 declare(strict_types=1);
 
+final class OperationalError extends RuntimeException {}
+
+function logApiFailure(Throwable $error): void
+{
+    $detail = get_class($error) . ' at ' . basename($error->getFile()) . ':' . $error->getLine();
+    if ($error instanceof OperationalError) {
+        $detail = $error->getMessage();
+    } elseif ($error instanceof PDOException) {
+        $state = $error->errorInfo[0] ?? $error->getCode();
+        $state = preg_match('/^[A-Z0-9]{5}$/D', (string) $state) ? $state : 'unknown';
+        $driverCode = (int) ($error->errorInfo[1] ?? $error->getCode());
+        $tlsError = $driverCode === 2026
+            || (in_array($driverCode, [0, 2002, 2003], true)
+                && preg_match('/\b(?:SSL|TLS|certificate|hostname)\b/i', $error->getMessage()));
+        $reason = match (true) {
+            $tlsError => 'TLS handshake failed; check DB_SSL_CA, certificate validity and DB_HOST hostname',
+            in_array($driverCode, [1044, 1045], true) => 'access denied; check DB_USER, DB_PASSWORD and grants',
+            $driverCode === 1049 => 'unknown schema; check DB_NAME',
+            in_array($driverCode, [2002, 2003, 2005], true) => 'connection failed; check DB_HOST, DB_PORT and reachability',
+            in_array($driverCode, [2054, 2059, 2061], true) => 'authentication plugin negotiation failed; check mysqlnd support and server configuration',
+            default => 'database operation failed',
+        };
+        $detail = "PDO MySQL: $reason (SQLSTATE=$state driver=$driverCode)";
+    }
+    error_log('Estrella API: ' . $detail);
+}
+
 final class ApiError extends RuntimeException
 {
     public function __construct(public readonly int $status, string $message)

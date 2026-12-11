@@ -27,12 +27,19 @@ try {
     require $root . '/routes/resources.php';
     require $root . '/routes/api.php';
 
-    loadEnvironment($root . '/.env');
-    validateProductionSettings();
+    if (!productionMode()) {
+        loadEnvironment($root . '/.env');
+    }
     $method = $_SERVER['REQUEST_METHOD'];
+    $requestPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $path = rtrim(is_string($requestPath) ? $requestPath : '', '/');
+    // The platform's database probe has no browser origin or authentication.
+    $healthProbe = $method === 'GET' && $path === '/api/health' && empty($_SERVER['HTTP_ORIGIN']);
+    if (!$healthProbe) {
+        validateProductionWebSettings();
+    }
     if (!applyCors($method)) {
-        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        dispatch($method, rtrim(is_string($path) ? $path : '', '/'));
+        dispatch($method, $path);
     }
 } catch (ApiError $error) {
     if ($error->status === 401) {
@@ -40,14 +47,17 @@ try {
     }
     sendJson(['error' => ['message' => $error->getMessage()]], $error->status);
 } catch (PDOException $error) {
-    [$status, $message] = match ($error->errorInfo[1] ?? null) {
+    [$status, $message] = match ((int) ($error->errorInfo[1] ?? $error->getCode())) {
         1062 => [409, 'El registro duplica un valor único, como el CI.'],
         1451 => [409, 'El registro tiene historial asociado y no puede eliminarse.'],
         1452 => [409, 'El paciente o el tratamiento indicado no existe.'],
         default => [500, 'No se pudo completar la operación.'],
     };
+    if ($status === 500) {
+        logApiFailure($error);
+    }
     sendJson(['error' => ['message' => $message]], $status);
 } catch (Throwable $error) {
-    error_log('Estrella API: ' . get_class($error));
+    logApiFailure($error);
     sendJson(['error' => ['message' => 'No se pudo completar la operación.']], 500);
 }

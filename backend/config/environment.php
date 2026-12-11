@@ -9,7 +9,7 @@ function loadEnvironment(string $path): void
 
     $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     if ($lines === false) {
-        throw new RuntimeException('Invalid environment file');
+        throw new OperationalError('Invalid environment file');
     }
     foreach ($lines as $line) {
         $line = trim($line);
@@ -17,7 +17,7 @@ function loadEnvironment(string $path): void
             continue;
         }
         if (!preg_match('/^([A-Z][A-Z0-9_]*)=(.*)$/D', $line, $parts)) {
-            throw new RuntimeException('Invalid environment file');
+            throw new OperationalError('Invalid environment file');
         }
         [, $name, $value] = $parts;
         if (getenv($name) === false) {
@@ -38,7 +38,7 @@ function productionMode(): bool
     return match (envValue('APP_ENV', 'local')) {
         'local' => false,
         'production' => true,
-        default => throw new RuntimeException('Invalid application environment'),
+        default => throw new OperationalError('APP_ENV must be local or production'),
     };
 }
 
@@ -47,26 +47,22 @@ function allowedOrigins(): array
     return array_values(array_filter(array_map('trim', explode(',', envValue('CORS_ALLOWED_ORIGINS')))));
 }
 
-function validateProductionSettings(): void
+function validateProductionWebSettings(): void
 {
     if (!productionMode()) {
         return;
     }
 
     jwtSecret();
-    $user = trim(envValue('DB_USER'));
-    if ($user === '' || strtolower($user) === 'root' || envValue('DB_PASSWORD') === '') {
-        throw new RuntimeException('A dedicated database account is required in production');
-    }
     $origins = allowedOrigins();
     if ($origins === []) {
-        throw new RuntimeException('Production CORS origins are required');
+        throw new OperationalError('CORS_ALLOWED_ORIGINS is required for production API requests');
     }
     foreach ($origins as $origin) {
         $url = parse_url($origin);
         if (filter_var($origin, FILTER_VALIDATE_URL) === false || ($url['scheme'] ?? null) !== 'https'
             || array_diff(array_keys($url), ['scheme', 'host', 'port']) !== []) {
-            throw new RuntimeException('Production CORS origins must be HTTPS origins');
+            throw new OperationalError('CORS_ALLOWED_ORIGINS must contain exact HTTPS origins');
         }
     }
 }
